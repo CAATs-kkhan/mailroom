@@ -1,0 +1,9 @@
+# The code that can email the wrong people needs a code owner's approval.
+# Issue wording (issues/) is low risk and needs none.
+# Replace @CAATs-kkhan with your classmate's GitHub username: GitHub never lets you approve your own pull request.
+
+/src/mailroom/sending.py     @CAATs-kkhan
+/src/mailroom/recipients.py  @CAATs-kkhan
+/src/mailroom/guard.py       @CAATs-kkhan
+/src/mailroom/plan.py        @CAATs-kkhan
+/.github/                    @CAATs-kkhan
