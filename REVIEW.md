@@ -28,5 +28,5 @@ Say so only if a check was skipped or weakened:
 - `uv run pytest` passes, one test per behavior, named for the behavior.
 - `uv run pyright` is clean, with no `Any` and no ignore comments.
 - `uv run mailroom check issues/*.md` passes: subject ≤ 50 and preview ≤ 90 by `len()`, the preview
-  does not repeat the subject, `{{first_name}}` greeting, exactly one https:// link, the footer.
+  does not repeat the subject, `{{first_name}}` greeting, exactly one https:// link to kettlebird.example, the footer.
 - Today's date is read only in the commands module.

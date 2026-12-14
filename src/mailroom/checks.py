@@ -8,6 +8,7 @@ from mailroom.issue import Issue
 
 MAX_SUBJECT = 50
 MAX_PREVIEW = 90
+OUR_SITE = "kettlebird.example"  # the main link must go here: https://kettlebird.example/...
 FOOTER_START = ("You're getting this because", "You’re getting this because")
 FOOTER_UNSUBSCRIBE = "Unsubscribe: {{unsubscribe_url}}"
 
@@ -55,7 +56,8 @@ def check_greeting(issue: Issue) -> list[Problem]:
 def check_links(issue: Issue) -> list[Problem]:
     """Rule 4: exactly one main link, [Button text](https://...).
 
-    An http:// link still counts as a link, and is a problem of its own.
+    An http:// link still counts as a link, and is a problem of its own. So is a link that does
+    not go to our own site (added after issue-02 linked to a misspelled domain, #3).
     """
     links = issue.links
     problems: list[Problem] = []
@@ -68,6 +70,8 @@ def check_links(issue: Issue) -> list[Problem]:
     for link in links:
         if not link.url.startswith("https://"):
             problems.append(Problem(f"line {link.line}", "link", f"{link.url} is not an https:// link"))
+        elif not link.url.startswith(f"https://{OUR_SITE}/"):
+            problems.append(Problem(f"line {link.line}", "link", f"{link.url} does not go to our site, {OUR_SITE}"))
     return problems
 
 

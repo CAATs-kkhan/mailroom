@@ -155,3 +155,22 @@ def test_each_problem_names_its_line(issue_01_text: str) -> None:
     text = issue_01_text.replace("https://kettlebird.example/steep-club", "http://kettlebird.example/steep-club")
     [problem] = check_issue(Issue(text))
     assert problem.where == "line 10"
+
+
+# ---- step 24: the test that would have caught issue-02 ----
+
+
+def test_a_link_to_a_misspelled_domain_is_one_problem(issue_01_text: str) -> None:
+    text = issue_01_text.replace("https://kettlebird.example/", "https://ketlebird.example/")
+    [problem] = check_issue(Issue(text))
+    assert (problem.field, problem.where) == ("link", "line 10")
+    assert "ketlebird.example" in problem.message
+
+
+def test_a_link_to_another_site_is_one_problem(issue_01_text: str) -> None:
+    text = issue_01_text.replace("https://kettlebird.example/steep-club", "https://shop.example.com/steep-club")
+    assert [p.field for p in check_links(Issue(text))] == ["link"]
+
+
+def test_a_link_to_our_own_site_is_fine(issue_01: Issue) -> None:
+    assert check_links(issue_01) == []
