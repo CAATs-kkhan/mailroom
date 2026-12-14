@@ -36,3 +36,16 @@ def test_a_send_with_no_recipient_is_refused() -> None:
 
 def test_input_that_is_not_json_is_refused() -> None:
     assert guard("not json") != []
+
+
+def test_a_named_practice_address_is_let_through() -> None:
+    assert guard(hook("mcp__resend__send-email", to="Ayesha Khan <ayesha.khan@example.com>")) == []
+
+
+def test_a_named_gmail_address_is_refused() -> None:
+    [reason] = guard(hook("mcp__resend__send-email", to="Sara Ali <sara.ali@gmail.com>"))
+    assert "sara.ali@gmail.com" in reason
+
+
+def test_the_address_inside_the_brackets_is_the_one_judged() -> None:
+    assert guard(hook("send-email", to="delivered@resend.dev <sara.ali@gmail.com>")) != []
