@@ -1,4 +1,8 @@
-"""A newsletter issue: Subject and Preview lines at the top, then the body."""
+"""A newsletter issue: Subject and Preview lines at the top, then the body.
+
+An Email Studio email keeps notes around its text. When the file has a "## Body" heading, the body
+is only that section, up to the next "## " heading.
+"""
 
 import re
 from dataclasses import dataclass
@@ -7,7 +11,8 @@ from pathlib import Path
 from mailroom.errors import StopError
 
 HEADER_NAMES: tuple[str, ...] = ("Subject", "Preview")
-LINK_PATTERN = re.compile(r"\[(?P<text>[^\]]*)\]\((?P<url>[^)\s]*)\)")
+BODY_HEADING = "## Body"
+LINK_PATTERN =re.compile(r"\[(?P<text>[^\]]*)\]\((?P<url>[^)\s]*)\)")
 
 
 @dataclass(frozen=True)
@@ -38,9 +43,21 @@ class Issue:
                 break
             self.headers[key] = Header(line=index + 1, value=value.strip())
             index += 1
-        while index < len(self.lines) and not self.lines[index].strip():
+        end = len(self.lines)
+        heading = self._find(BODY_HEADING, index)
+        if heading is not None:
+            # A studio email: only the "## Body" section is sent, up to the next "## " heading.
+            index = heading + 1
+            following = next((i for i in range(index, end) if self.lines[i].startswith("## ")), None)
+            end = following if following is not None else end
+        while index < end and not self.lines[index].strip():
             index += 1
         self.body_start = index + 1  # line number of the first body line
+        self.body_end = end  # line number of the last body line
+
+    def _find(self, line_text: str, start: int) -> int | None:
+        """The index of the first line, from start, that is exactly line_text."""
+        return next((i for i in range(start, len(self.lines)) if self.lines[i].strip() == line_text), None)
 
     @classmethod
     def from_file(cls, path: Path) -> "Issue":
@@ -63,7 +80,10 @@ class Issue:
 
     @property
     def body_lines(self) -> list[str]:
-        return self.lines[self.body_start - 1 :]
+        lines = self.lines[self.body_start - 1 : self.body_end]
+        while lines and not lines[-1].strip():
+            lines.pop()
+        return lines
 
     @property
     def body(self) -> str:
